@@ -1,3 +1,16 @@
+/* Grade de marcas: duas fileiras equilibradas, recalculadas ao adicionar marcas */
+(function(){
+  const grid=document.querySelector('.brand-grid');
+  if(!grid)return;
+  const update=()=>{
+    const total=grid.querySelectorAll(':scope > .brand').length;
+    const columns=total>3?Math.ceil(total/2):Math.max(total,1);
+    grid.style.setProperty('--brand-columns',columns);
+  };
+  update();
+  new MutationObserver(update).observe(grid,{childList:true});
+})();
+
 document.getElementById('ano').textContent = new Date().getFullYear();
  
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
