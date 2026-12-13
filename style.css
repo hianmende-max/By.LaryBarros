@@ -779,3 +779,78 @@ header{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in
   .cards::-webkit-scrollbar,.why-grid::-webkit-scrollbar{display:none}
   .cards>*,.why-grid>*{flex:0 0 78%;scroll-snap-align:start}
 }
+/* ===== ÁLBUM DE FOTOGRAFIAS (prefixo .alb) ===== */
+.alb{background:color-mix(in srgb, var(--brown) 8%, var(--bg));overflow:hidden}
+.alb-finder{position:relative;width:min(480px,100%);margin-inline:auto;padding:20px}
+.alb-c{position:absolute;width:24px;height:24px;border:0 solid var(--brown);pointer-events:none}
+.alb-c:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}
+.alb-c:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}
+.alb-c:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px}
+.alb-c:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0}
+.alb-book{position:relative;aspect-ratio:4/5;perspective:2600px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* capa e miolo empilhado */
+.alb-book::before{content:"";position:absolute;inset:-8px -10px -8px -12px;background:#4a2c20;border-radius:6px var(--radius) var(--radius) 6px;box-shadow:0 22px 44px rgba(74,44,32,.28)}
+.alb-book::after{content:"";position:absolute;top:4px;bottom:4px;right:-5px;width:5px;background:repeating-linear-gradient(90deg,#e6dcd6 0 1px,#fff 1px 2px)}
+.alb-page{position:absolute;inset:0;display:flex;flex-direction:column;padding:7% 7% 4% 10%;background:var(--bg);border-radius:2px 10px 10px 2px;z-index:1}
+.alb-page::before{content:"";position:absolute;inset:0 auto 0 0;width:8%;background:linear-gradient(90deg,rgba(42,27,20,.2),transparent);pointer-events:none}
+.alb-window{flex:1;min-height:0;display:grid;place-items:center;container-type:size}
+.alb-print{position:relative;width:min(100cqw,100cqh * var(--r,.8));aspect-ratio:var(--r,.8);background:var(--surface)}
+.alb-print img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.alb-print i{position:absolute;width:22px;height:22px;background:#4a2c20;clip-path:polygon(0 0,100% 0,0 100%)}
+.alb-print i:nth-of-type(1){top:-4px;left:-4px}
+.alb-print i:nth-of-type(2){top:-4px;right:-4px;transform:rotate(90deg)}
+.alb-print i:nth-of-type(3){bottom:-4px;right:-4px;transform:rotate(180deg)}
+.alb-print i:nth-of-type(4){bottom:-4px;left:-4px;transform:rotate(270deg)}
+.alb-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
+.alb-cap{padding-top:5%;min-height:5.2em}
+.alb-cap strong{display:block;font-family:var(--f-head);font-size:1rem;line-height:1.3}
+.alb-meta{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--muted);font-size:.8rem;font-variant-numeric:tabular-nums}
+/* folha que vira */
+.alb-leaf{position:absolute;inset:0;z-index:3;transform-origin:left center;transform-style:preserve-3d;will-change:transform}
+.alb-leaf[hidden]{display:none}
+.alb-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.alb-back{transform:rotateY(180deg);background:#f3ede8 var(--alb-grain)}
+.alb-shade{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;background:linear-gradient(90deg,transparent 15%,rgba(42,27,20,.55));border-radius:2px 10px 10px 2px}
+.alb-cast{position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(42,27,20,.5),transparent 75%)}
+.alb-bar{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:32px}
+.alb-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--brown);font-size:1.6rem;line-height:1;cursor:pointer}
+.alb-btn:hover{border-color:var(--brown)}
+.alb-btn:disabled{opacity:.35;cursor:default}
+.alb-count{font-family:var(--f-head);font-weight:700;min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ----- realismo: couro, papel, espessura e fotos reveladas ----- */
+.alb{--alb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.alb-book{margin:6px 8px}
+.alb-book::before{inset:-12px calc(-8px - var(--rest,10px)) -12px calc(-10px - var(--done,2px));background:var(--alb-grain),linear-gradient(90deg,#2e1b12,#5a372a 7%,#4a2c20);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 3px 4px rgba(42,27,20,.35),0 30px 50px -8px rgba(42,27,20,.45)}
+.alb-book::after{right:calc(-1 * var(--rest,10px));width:var(--rest,10px);border-radius:0 4px 4px 0;box-shadow:2px 0 4px rgba(0,0,0,.25);transition:width .3s,right .3s}
+.alb-page{background:var(--bg) var(--alb-grain);box-shadow:inset -14px 0 18px -16px rgba(42,27,20,.5)}
+.alb-page::before{width:12%;background:linear-gradient(90deg,rgba(42,27,20,.34),rgba(42,27,20,.06) 45%,rgba(255,255,255,.25) 65%,transparent)}
+.alb-under::after{content:"";position:absolute;top:0;bottom:0;right:100%;width:var(--done,2px);background:repeating-linear-gradient(90deg,#cdbfb6 0 1px,#f7f3f0 1px 2px)}
+.alb-print{padding:9px;background:#fff;rotate:var(--tilt,0deg);box-shadow:0 1px 2px rgba(42,27,20,.3),0 8px 16px -6px rgba(42,27,20,.4)}
+.alb-print::after{content:"";position:absolute;inset:9px;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 38%);pointer-events:none}
+.alb-print i{z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.alb-empty{background:var(--surface)}
+.alb-page.is-cover{padding:6%;background:var(--alb-grain),linear-gradient(90deg,#2e1b12,#5a372a 9%,#4a2c20);box-shadow:none}
+.alb-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:56px 24px;max-width:1140px;margin-inline:auto}
+.alb-shelf>div{width:100%;max-width:440px;margin-inline:auto}
+.alb-cover{position:relative;flex:1;min-height:0;border-radius:8px;overflow:hidden;color:#fff}
+.alb-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.alb-cover div{position:absolute;inset:auto 0 0;padding:64px 16px 20px;text-align:center;background:linear-gradient(transparent,rgba(42,27,20,.88))}
+.alb-cover strong{display:block;font-family:var(--f-head);font-size:1.5rem;line-height:1.2}
+.alb-cover span{opacity:.85;font-size:.85rem}
+.alb-cover::after{content:"";position:absolute;inset:8px;border:2px dashed rgba(255,255,255,.55);border-radius:5px;pointer-events:none}
+/* ===== Álbuns e fotos maiores ===== */
+.alb-shelf{
+  width:min(1440px,96vw);
+  max-width:none;
+  margin-left:50%;
+  transform:translateX(-50%);
+  grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));
+}
+.alb-shelf>div{max-width:520px}
+.alb-finder{width:100%;padding:12px}
+.alb-book{aspect-ratio:3/4}
+.alb-page{padding:4% 4% 3% 7%}
+.alb-cap{padding-top:3%;min-height:3.8em}
+.alb-print{padding:6px}
+.alb-print::after{inset:6px}

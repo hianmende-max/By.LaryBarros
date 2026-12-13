@@ -267,3 +267,179 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     };
   });
 })();
+/* ===== ÁLBUM DE FOTOGRAFIAS ===== */
+(function(){
+  /* EDITE AQUI: nome, capa e fotos de cada álbum (a ordem aqui é a ordem na tela) */
+  const foto=([arquivo,legenda])=>({src:'media/fotos/'+arquivo,legenda,data:'2026',abertura:'f/1.8',iso:'ISO 100'});
+  const ALBUNS=[
+    {nome:'Mercado Municipal',capa:'media/fotos/mercado_2.jpg',
+     fotos:[
+       ['mercado_2.jpg','Escultura de sanfoneiro nordestino'],
+       ['mercado.jpg','Artesanato colorido em barro'],
+       ['mercado_3.jpg','Bonecos típicos e cerâmica'],
+       ['Mercado_4.jpg','Torre do relógio histórico']
+     ].map(foto)},
+    {nome:'Sementeira',capa:'media/fotos/Sementeira.jpg',
+     fotos:[
+       ['Sementeira.jpg','Gato tigrado em descanso'],
+       ['Sementeira_2.jpg','Mangueira florida ao entardecer'],
+       ['Sementeira_3.jpg','Gata tricolor na grama'],
+       ['Sementeira_4.jpg','Coqueiros e galhos secos'],
+       ['Sementeira_5.jpg','Gato caramelo no parque'],
+       ['Sementeira_6.jpg','Gato caminhando na areia']
+     ].map(foto)},
+    {nome:'Vila Caju',capa:'media/fotos/Vila_Caju.jpg',
+     fotos:[
+       ['Vila_Caju.jpg','Barista preparando drinque gelado'],
+       ['Vila_Caju_2.jpg','Prateleira de cafés especiais'],
+       ['Vila_Caju_3.jpg','Máquina de café espresso'],
+       ['Vila_Caju_4.jpg','Discos de vinil retrô'],
+       ['Vila_Caju_5.jpg','Estante retrô e música'],
+       ['Vila_Caju_6.jpg','Puff decorativo de porquinho'],
+       ['Vila_Caju_7.jpg','Clássicos da música brasileira']
+     ].map(foto)}
+  ];
+  const shelf=document.getElementById('albShelf'); if(!shelf)return;
+  const MODELO=`<div class="alb-finder"><i class="alb-c"></i><i class="alb-c"></i><i class="alb-c"></i><i class="alb-c"></i>
+    <div class="alb-book" data-a="albBook" tabindex="0" role="group">
+      <div class="alb-page alb-under" data-a="albUnder"></div><div class="alb-cast" data-a="albCast"></div>
+      <div class="alb-leaf" data-a="albLeaf" hidden>
+        <div class="alb-face"><div class="alb-page" data-a="albFront"></div><div class="alb-shade" data-a="albShade"></div></div>
+        <div class="alb-face alb-back"></div>
+      </div>
+    </div></div>
+    <div class="alb-bar">
+      <button type="button" class="alb-btn" data-a="albPrev" aria-label="Página anterior">&lsaquo;</button>
+      <span class="alb-count" data-a="albCount" aria-live="polite"></span>
+      <button type="button" class="alb-btn" data-a="albNext" aria-label="Próxima página">&rsaquo;</button>
+    </div>`;
+  ALBUNS.forEach(album=>{
+    const root=document.createElement('div');root.innerHTML=MODELO;shelf.appendChild(root);
+    montar(album,root);
+  });
+
+  function montar(album,root){
+  const FOTOS=album.fotos;
+  const $=id=>root.querySelector('[data-a="'+id+'"]');
+  const book=$('albBook');
+  book.setAttribute('aria-label','Álbum '+album.nome+'. Use as setas do teclado para folhear.');
+  const under=$('albUnder'),leaf=$('albLeaf'),
+        cast=$('albCast'),prev=$('albPrev'),next=$('albNext'),count=$('albCount');
+  const still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad=n=>String(n).padStart(2,'0');
+  let idx=0,turn=null,busy=false,start=null;
+
+  /* cada página é montada uma vez e depois clonada */
+  const pages=FOTOS.map((f,i)=>{
+    const t=document.createElement('template');
+    t.innerHTML='<div class="alb-window"><div class="alb-print"><img alt=""><i></i><i></i><i></i><i></i></div></div><div class="alb-cap"><strong></strong><div class="alb-meta"><span></span><span></span><span></span></div></div>';
+    const c=t.content, img=c.querySelector('img'), print=c.querySelector('.alb-print');
+    c.querySelector('strong').textContent=f.legenda;
+    c.querySelectorAll('.alb-meta span').forEach((s,k)=>s.textContent=[f.data,f.abertura,f.iso][k]);
+    img.alt=f.legenda;
+    const probe=new Image();
+    probe.onload=()=>{
+      const r=probe.naturalWidth/probe.naturalHeight;
+      print.style.setProperty('--r',r);
+      root.querySelectorAll('.alb-print[data-i="'+i+'"]').forEach(p=>p.style.setProperty('--r',r));
+    };
+    probe.onerror=()=>{
+      const msg='<span class="alb-empty">Foto '+pad(i+1)+'</span>';
+      img.remove();print.insertAdjacentHTML('beforeend',msg);
+      root.querySelectorAll('.alb-print[data-i="'+i+'"]').forEach(p=>{const m=p.querySelector('img');if(m){m.remove();p.insertAdjacentHTML('beforeend',msg);}});
+    };
+    print.dataset.i=i; img.src=f.src; probe.src=f.src;
+    c.querySelector('.alb-print').style.setProperty('--tilt',[-1.4,1.1,-.6,1.5][i%4]+'deg');
+    return c;
+  });
+  const capa=document.createElement('template');
+  capa.innerHTML='<div class="alb-cover"><img alt=""><div><strong></strong><span>By.LaryBarros</span></div></div>';
+  const foto0=capa.content.querySelector('img');foto0.src=album.capa;foto0.alt='Capa do álbum '+album.nome;
+  capa.content.querySelector('strong').textContent=album.nome;
+  pages.unshift(capa.content);
+  const page=i=>{
+    const d=document.createElement('div');d.className='alb-page'+(i===0?' is-cover':'');
+    d.appendChild(pages[i].cloneNode(true));return d;
+  };
+  const fill=(el,i)=>el.replaceChildren(...page(i).childNodes)||el.classList.toggle('is-cover',i===0);
+
+  const front=$('albFront'),shade=$('albShade');
+
+  const ui=()=>{
+    count.textContent=idx?pad(idx)+' / '+pad(FOTOS.length):'Capa';
+    prev.disabled=idx===0; next.disabled=idx===pages.length-1;
+    /* espessura das folhas já viradas e das que faltam */
+    book.style.setProperty('--done',(2+idx*1.5)+'px');
+    book.style.setProperty('--rest',(2+(pages.length-1-idx)*1.5)+'px');
+  };
+
+  /* p vai de 0 a 1; avançar gira 0 → -180°, voltar faz o caminho inverso */
+  const draw=p=>{
+    turn.p=p;
+    const a=turn.dir>0?p:1-p, curve=Math.sin(a*Math.PI);
+    leaf.style.transform='rotateY('+(-180*a)+'deg)';
+    shade.style.opacity=curve*.7;
+    cast.style.opacity=a>0&&a<1?(1-a)*.8:0;
+    leaf.querySelectorAll('.alb-face').forEach(f=>f.style.opacity=a>.85?(1-a)/.15:1);
+  };
+  const begin=dir=>{
+    if(busy||turn||idx+dir<0||idx+dir>=pages.length)return false;
+    turn={dir,p:0,to:idx+dir};
+    const f=dir>0?idx:turn.to;
+    fill(front,f);
+    fill(under,dir>0?turn.to:idx);
+    leaf.hidden=false; draw(0);
+    return true;
+  };
+  const settle=done=>{
+    busy=true;
+    const from=turn.p,to=done?1:0,t0=performance.now(),d=still?0:850*Math.abs(to-from);
+    const tick=now=>{
+      const k=d?Math.min(Math.max((now-t0)/d,0),1):1;
+      const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      draw(from+(to-from)*e);
+      if(k<1)return requestAnimationFrame(tick);
+      if(done)idx=turn.to;
+      fill(under,idx); leaf.hidden=true; cast.style.opacity=0;
+      turn=null; busy=false; ui();
+    };
+    requestAnimationFrame(tick);
+  };
+  const flip=dir=>{if(begin(dir))settle(true);};
+
+  prev.onclick=()=>flip(-1);
+  next.onclick=()=>flip(1);
+  book.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'){e.preventDefault();flip(1);}
+    if(e.key==='ArrowLeft'){e.preventDefault();flip(-1);}
+  });
+
+  /* arrastar (mouse e toque) e clique nas bordas */
+  book.addEventListener('pointerdown',e=>{
+    if(busy||e.button!==0)return;
+    start={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!start||e.pointerId!==start.id)return;
+    const dx=e.clientX-start.x;
+    if(!turn){
+      if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-start.y))return;
+      start.moved=true;
+      if(!begin(dx<0?1:-1))return;
+    }
+    draw(Math.min(Math.max(-dx*turn.dir/book.clientWidth,0),1));
+  });
+  const release=e=>{
+    if(!start||e.pointerId!==start.id)return;
+    const s=start; start=null;
+    if(turn){settle(e.type==='pointerup'&&turn.p>.2);return;}
+    if(e.type!=='pointerup'||s.moved||Math.abs(e.clientY-s.y)>8)return;
+    const r=book.getBoundingClientRect(), x=(e.clientX-r.left)/r.width;
+    if(x>.7)flip(1); else if(x<.3)flip(-1);
+  };
+  window.addEventListener('pointerup',release);
+  window.addEventListener('pointercancel',release);
+
+  fill(under,0); ui();
+  }
+})();
